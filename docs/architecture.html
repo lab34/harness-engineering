@@ -95,7 +95,7 @@
                                     {
                                         "from": "site",
                                         "to": "reader",
-                                        "text": "The host serves the requested language and local assets."
+                                        "text": "GitHub Pages serves the requested language and assets under the project base path."
                                     }
                                 ]
                             },
@@ -231,9 +231,10 @@
                 <h2>Delivery</h2>
                 <p>
                     Continuous integration installs from the frozen lockfile, audits dependencies,
-                    and runs both hook stages. Deploy only <code>dist/</code> to a static host.
-                    Trust boundaries and the external paper links are described in
-                    <a href="security.html">Security</a>.
+                    and runs both hook stages. On pushes to <code>main</code>, it builds again with
+                    the GitHub Pages origin and base path, uploads <code>dist/</code>, and deploys
+                    that artifact to the <code>github-pages</code> environment. Trust boundaries and
+                    the external paper links are described in <a href="security.html">Security</a>.
                 </p>
             </section>
         </main>

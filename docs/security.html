@@ -147,8 +147,8 @@
                         reader follows a citation.
                     </li>
                     <li>
-                        The local paper is read as a source during editorial work and is outside the
-                        static output. There are no credentials in the client or build inputs.
+                        The paper is a local editorial source. GitHub Pages receives only the static
+                        build artifact, which contains no copy of the paper or credentials.
                     </li>
                 </ul>
                 <h2>Verification and remaining boundaries</h2>
@@ -162,7 +162,9 @@
                     policies from the public build. A production host can add a
                     <code>frame-ancestors</code> response header to restrict framing. Use the
                     existing frozen lockfile and read-only continuous integration token to limit
-                    build-time dependency changes.
+                    build-time dependency changes. A separate job on pushes to <code>main</code>
+                    has Pages write and identity-token permissions and publishes the uploaded static
+                    artifact.
                 </p>
                 <p>
                     See <a href="decisions.md">D-011</a> for browser access policy and

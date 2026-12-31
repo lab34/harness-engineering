@@ -10,6 +10,9 @@ permissions:
 
 jobs:
     ci:
+        permissions:
+            contents: read
+            pages: read
         runs-on: ubuntu-26.04
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -32,3 +35,39 @@ jobs:
 
             - name: Hooks (pre-push)
               run: prek run --show-diff-on-failure --all-files --hook-stage pre-push
+
+            - name: Configure GitHub Pages
+              if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+              id: pages
+              uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+            - name: Build for GitHub Pages
+              if: steps.pages.outcome == 'success'
+              run: pnpm build
+              env:
+                  SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
+                  SITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+
+            - name: Upload the static site
+              if: steps.pages.outcome == 'success'
+              uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+              with:
+                  path: dist
+
+    deploy:
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        needs: ci
+        runs-on: ubuntu-26.04
+        permissions:
+            pages: write
+            id-token: write
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+        concurrency:
+            group: github-pages
+            cancel-in-progress: false
+        steps:
+            - name: Deploy GitHub Pages
+              id: deployment
+              uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

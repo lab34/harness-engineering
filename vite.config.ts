@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { renderSite } from './tools/site-render.ts';
 import tailwindcss from '@tailwindcss/vite';
-import { defineConfig } from 'vite';
+import { defineConfig, normalizePath } from 'vite';
 
 // Ship the policy with the HTML even on static hosts without custom headers.
 // Only apply it to builds. Vite's development server injects CSS and uses a socket.
@@ -27,9 +27,21 @@ function readSiteOrigin(value: string | undefined) {
     return url.origin;
 }
 
+function readBasePath(value: string | undefined) {
+    if (!value) return '/';
+    if (!/^\/(?:[\w.-]+\/)*[\w.-]*$/.test(value) || /(?:^|\/)\.\.?(?:\/|$)/.test(value)) {
+        throw new Error('SITE_BASE_PATH must be a site-relative path starting with /');
+    }
+    return value.endsWith('/') ? value : value + '/';
+}
+
+const base = readBasePath(process.env['SITE_BASE_PATH']);
+const englishEntry = normalizePath(resolve(import.meta.dirname, 'en/index.html'));
+
 const siteOrigin = readSiteOrigin(process.env['SITE_ORIGIN']);
 
 export default defineConfig({
+    base,
     build: {
         rolldownOptions: {
             input: ['index.html', 'fr/index.html', 'en/index.html'].map((file) =>
@@ -45,8 +57,8 @@ export default defineConfig({
                 handler(html, context) {
                     return renderSite(
                         html,
-                        context.path.startsWith('/en/') ? 'en' : 'fr',
-                        siteOrigin,
+                        normalizePath(context.filename) === englishEntry ? 'en' : 'fr',
+                        { base, origin: siteOrigin },
                     );
                 },
             },

@@ -117,7 +117,15 @@ The development server needs its own live update connection. No environment vari
 `SITE_ORIGIN` to the public origin, for example
 `SITE_ORIGIN=https://harness.example pnpm build`, to emit absolute canonical
 and language-alternate links. This value is public. Treat all `VITE_` values
-as public too.
+as public too. For a site served under a directory, set
+`SITE_BASE_PATH` as well.
+
+GitHub Pages publishes this project under
+[`/harness-engineering/`](https://lab34.github.io/harness-engineering/).
+On pushes to `main`, [the CI workflow](.github/workflows/ci.yml) runs the existing
+checks, builds with the origin and base path reported by Pages, and uploads
+`dist/` for the deployment job. The repository's Pages source must be set to
+**GitHub Actions**.
 
 ### Rich rendering options
 

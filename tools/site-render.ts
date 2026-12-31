@@ -50,19 +50,19 @@ function svg(t: Copy) {
     </svg>`;
 }
 
-function header(t: Copy, language: Language) {
+function header(t: Copy, language: Language, base: string) {
     const other = language === 'fr' ? 'en' : 'fr';
     const labels = [t.nav[0], scenarioContent[language].nav, ...t.nav.slice(1)];
     return `<a class="skip" href="#content">${t.skip}</a>
         <header class="masthead">
             <div class="wrap head-inner">
                 <a class="wordmark" href="#content">
-                    <img src="/favicon.svg" width="31" height="31" alt="" />
+                    <img src="${base}favicon.svg" width="31" height="31" alt="" />
                     <span>Harness Engineering</span>
                 </a>
                 <nav aria-label="Sections">${labels.map((label, index) => `<a href="#${sectionIds[index] ?? 'content'}">${label}</a>`).join('')}</nav>
                 <div class="preferences">
-                    <a class="locale" data-locale href="/${other}/" hreflang="${other}" lang="${other}">${other === 'en' ? 'English' : 'Français'}</a>
+                    <a class="locale" data-locale href="${base}${other}/" hreflang="${other}" lang="${other}">${other === 'en' ? 'English' : 'Français'}</a>
                     <label class="theme" hidden>
                         <span class="sr-only">${t.theme}</span>
                         <select id="theme" aria-label="${t.theme}">${t.themes.map((label, index) => `<option value="${['system', 'light', 'dark'][index] ?? 'system'}">${label}</option>`).join('')}</select>
@@ -234,23 +234,27 @@ function sources(t: Copy) {
     </section>`;
 }
 
-function languageLinks(origin: string, language: Language) {
-    return `<link rel="canonical" href="${origin}/${language}/" />
-            <link rel="alternate" hreflang="fr" href="${origin}/fr/" />
-            <link rel="alternate" hreflang="en" href="${origin}/en/" />`;
+function languageLinks(publicRoot: string, language: Language) {
+    return `<link rel="canonical" href="${publicRoot}${language}/" />
+            <link rel="alternate" hreflang="fr" href="${publicRoot}fr/" />
+            <link rel="alternate" hreflang="en" href="${publicRoot}en/" />`;
 }
 
-export function renderSite(html: string, language: Language, origin: string | undefined) {
+export function renderSite(
+    html: string,
+    language: Language,
+    { base, origin }: { base: string; origin: string | undefined },
+) {
     const t = content[language];
     return html
         .replace(
             '<title>Harness Engineering</title>',
             `<title>${t.title.join(' ').slice(0, -1)} · Harness Engineering</title>
-            <meta name="description" content="${t.description}" />${origin ? '\n            ' + languageLinks(origin, language) : ''}`,
+            <meta name="description" content="${t.description}" />${origin ? '\n            ' + languageLinks(origin + base, language) : ''}`,
         )
         .replace(
             '<main id="content"></main>',
-            `${header(t, language)}
+            `${header(t, language, base)}
             <main id="content">
                 ${hero(t)}${loop(t)}${scenarios(t, language)}${anatomy(t)}${harnesses(t, language)}${sources(t)}
             </main>
