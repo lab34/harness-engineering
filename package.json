@@ -1,5 +1,5 @@
 {
-    "name": "template-front",
+    "name": "harness-engineering",
     "private": true,
     "version": "0.1.0",
     "type": "module",
@@ -9,13 +9,12 @@
     },
     "scripts": {
         "dev": "vite",
-        "build": "vite build",
+        "build": "vite build && html-validate --max-warnings 0 dist/index.html dist/fr/index.html dist/en/index.html",
         "preview": "vite preview",
         "lighthouse": "pnpm build && node tools/lighthouse.ts",
-        "measure": "pnpm build && node tools/measure.ts",
         "check": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
-        "lint": "eslint . --max-warnings 0 && html-validate --max-warnings 0 index.html && stylelint --max-warnings 0 \"src/**/*.css\"",
-        "lint:fix": "eslint . --fix --max-warnings 0 && html-validate --fix --max-warnings 0 index.html && stylelint --fix --max-warnings 0 \"src/**/*.css\"",
+        "lint": "eslint . --max-warnings 0 && html-validate --max-warnings 0 index.html fr/index.html en/index.html && stylelint --max-warnings 0 \"src/**/*.css\"",
+        "lint:fix": "eslint . --fix --max-warnings 0 && html-validate --fix --max-warnings 0 index.html fr/index.html en/index.html && stylelint --fix --max-warnings 0 \"src/**/*.css\"",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
         "test": "vitest run",

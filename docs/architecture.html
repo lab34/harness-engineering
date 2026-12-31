@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Architecture – template-front</title>
+        <title>Architecture · Harness Engineering</title>
         <link rel="stylesheet" href="assets/docs.css" />
         <script defer src="assets/diagram.js"></script>
     </head>
@@ -13,202 +13,110 @@
             ><a href="security.html">Security</a><a href="decisions.md">Decisions</a
             ><a href="../README.md">README</a>
         </nav>
+
         <main>
             <div class="prose">
                 <h1>Architecture</h1>
                 <p>
-                    How this project is built and how data moves through it. A greeting and an
-                    optional animated illustration share the page. Select a flow to follow the input
-                    or the drawing process.
-                </p>
-                <p>
-                    Reasons for design choices belong in <a href="decisions.md">decisions.md</a>.
-                    Refer to them here by ID, for example D-001. Trust boundaries are in
-                    <a href="security.html">security.html</a>.
+                    The public guide is a static site in French and English. Its diagram simulates a
+                    coding task with predefined steps. The developer audience, desktop priority,
+                    walkthrough and featured profiles are recorded in
+                    <a href="decisions.md">D-024 through D-026</a>.
                 </p>
             </div>
-            <section class="diagram" aria-labelledby="system">
-                <h2 id="system">System</h2>
-                <p>What runs, and what tests it.</p>
+            <section class="diagram" aria-labelledby="build">
+                <h2 id="build">From source to browser</h2>
+                <p>Follow the content through the local build and preview.</p>
                 <script type="application/json">
                     {
                         "nodes": [
                             {
-                                "id": "user",
-                                "label": "User",
+                                "id": "content",
+                                "label": "Editorial content",
                                 "column": 1,
                                 "row": 1,
-                                "kind": "actor",
-                                "detail": "Whoever opens the page."
+                                "kind": "code",
+                                "detail": "tools/site-content.ts holds the two translations, the steps and the source references."
                             },
                             {
-                                "id": "main",
-                                "label": "index.html",
+                                "id": "vite",
+                                "label": "Vite build",
                                 "column": 2,
                                 "row": 1,
                                 "kind": "code",
-                                "detail": "The HTML contains a complete postcard. src/main.ts enables the input and connects the motion controls."
+                                "detail": "The HTML hook combines the corresponding language with the shared layout and original SVG diagram."
                             },
                             {
-                                "id": "core",
-                                "label": "greet()",
+                                "id": "site",
+                                "label": "Static output",
                                 "column": 3,
                                 "row": 1,
-                                "kind": "code",
-                                "detail": "Plain TypeScript function: src/lib/greet.ts. It trims the name and falls back to \"world\"."
+                                "kind": "store",
+                                "detail": "dist/ holds the two localized entries, French root entry and local assets."
                             },
                             {
-                                "id": "out",
-                                "label": "Page",
-                                "column": 1,
+                                "id": "checks",
+                                "label": "Checks",
+                                "column": 2,
                                 "row": 2,
-                                "kind": "code",
-                                "detail": "The live region announces the greeting. The illustration has a text alternative."
-                            },
-                            {
-                                "id": "dev",
-                                "label": "Developer",
-                                "column": 1,
-                                "row": 3,
-                                "kind": "actor",
-                                "detail": "Runs the checks locally. CI runs them too."
-                            },
-                            {
-                                "id": "test",
-                                "label": "Vitest + fast-check",
-                                "column": 3,
-                                "row": 3,
                                 "kind": "gate",
-                                "detail": "tests/unit/ covers the greeting and animation clock, including pauses and repeated starts."
+                                "detail": "prek runs static checks and unit coverage. The production preview is exercised in Chromium."
                             },
                             {
-                                "id": "prove",
-                                "label": "Playwright",
-                                "column": 2,
-                                "row": 3,
-                                "kind": "gate",
-                                "detail": "tests/browser/ runs in Chromium, including an axe accessibility scan. The optional local suite adds Firefox, WebKit and tests/devices/."
-                            },
-                            {
-                                "id": "controller",
-                                "label": "Motion controls",
-                                "column": 2,
-                                "row": 2,
-                                "kind": "code",
-                                "detail": "src/motion.ts watches visibility, reduced motion and the play or pause button."
-                            },
-                            {
-                                "id": "water",
-                                "label": "Canvas 2D",
+                                "id": "reader",
+                                "label": "Reader",
                                 "column": 3,
                                 "row": 2,
-                                "kind": "code",
-                                "detail": "src/water.ts draws reflections over public/coast.svg. src/lib/loop.ts tracks elapsed playback time."
+                                "kind": "actor",
+                                "detail": "The reader can use the HTML even if the script is unavailable."
                             }
                         ],
-                        "groups": [
-                            {
-                                "label": "Program",
-                                "nodes": ["main", "core"]
-                            }
-                        ],
+                        "groups": [],
                         "flows": [
                             {
                                 "id": "full",
                                 "label": "Full flow",
-                                "include": ["run", "draw", "test", "prove"]
+                                "include": ["publish", "verify"]
                             },
                             {
-                                "id": "run",
-                                "label": "Use the page",
+                                "id": "publish",
+                                "label": "Build and serve",
                                 "steps": [
                                     {
-                                        "from": "user",
-                                        "to": "main",
-                                        "text": "The input event runs the listener in src/main.ts."
+                                        "from": "content",
+                                        "to": "vite",
+                                        "text": "Render copy, profile links and the walkthrough into each entry."
                                     },
                                     {
-                                        "from": "main",
-                                        "to": "core",
-                                        "text": "Read the field value and pass it to greet()."
+                                        "from": "vite",
+                                        "to": "site",
+                                        "text": "Emit static HTML, styles, script and the production Content Security Policy."
                                     },
                                     {
-                                        "from": "core",
-                                        "to": "main",
-                                        "text": "Returns the greeting text."
-                                    },
-                                    {
-                                        "from": "main",
-                                        "to": "out",
-                                        "text": "Write the greeting with textContent so the browser treats input as text."
-                                    },
-                                    {
-                                        "from": "out",
-                                        "to": "user",
-                                        "text": "The greeting is visible."
+                                        "from": "site",
+                                        "to": "reader",
+                                        "text": "The host serves the requested language and local assets."
                                     }
                                 ]
                             },
                             {
-                                "id": "draw",
-                                "label": "Animate the water",
+                                "id": "verify",
+                                "label": "Verify the production build",
                                 "steps": [
                                     {
-                                        "from": "main",
-                                        "to": "controller",
-                                        "text": "Observe the canvas. Leave the SVG visible even if the renderer never starts."
+                                        "from": "content",
+                                        "to": "checks",
+                                        "text": "Check source formatting, types and tested library behavior."
                                     },
                                     {
-                                        "from": "controller",
-                                        "to": "water",
-                                        "text": "Load the renderer when visible. If Canvas 2D is unavailable, keep the static scene and hide the control."
+                                        "from": "checks",
+                                        "to": "site",
+                                        "text": "Build and validate the generated markup."
                                     },
                                     {
-                                        "from": "water",
-                                        "to": "out",
-                                        "text": "Draw reflections in the lower part of the illustration. Scale the buffer when it resizes."
-                                    },
-                                    {
-                                        "from": "user",
-                                        "to": "controller",
-                                        "text": "Play or pause overrides the system motion preference for this page."
-                                    },
-                                    {
-                                        "from": "controller",
-                                        "to": "water",
-                                        "text": "Stop requesting frames while paused, off screen or in a hidden tab. Release observers and callbacks on teardown."
-                                    }
-                                ]
-                            },
-                            {
-                                "id": "test",
-                                "label": "Run the tests",
-                                "steps": [
-                                    {
-                                        "from": "dev",
-                                        "to": "test",
-                                        "text": "pnpm test runs the unit tests."
-                                    },
-                                    {
-                                        "from": "test",
-                                        "to": "core",
-                                        "text": "Calls the function with fixed and generated values and checks each result."
-                                    }
-                                ]
-                            },
-                            {
-                                "id": "prove",
-                                "label": "Test in a browser",
-                                "steps": [
-                                    {
-                                        "from": "dev",
-                                        "to": "prove",
-                                        "text": "pnpm test:browser serves the production build and opens it."
-                                    },
-                                    {
-                                        "from": "prove",
-                                        "to": "main",
-                                        "text": "Checks text handling, motion, keyboard controls and the still image when Canvas is unavailable. Runs axe on the narrow layout."
+                                        "from": "site",
+                                        "to": "checks",
+                                        "text": "Playwright checks the built page, including axe accessibility scans."
                                     }
                                 ]
                             }
@@ -216,199 +124,117 @@
                     }
                 </script>
             </section>
-            <section class="prose" aria-labelledby="review">
-                <h2 id="review">Local browser checks</h2>
-                <p>
-                    <code>pnpm test:engines</code> (D-021) builds the site, starts the same local
-                    preview as the required Chromium suite and adds Firefox and WebKit. All three
-                    engines exercise the page and simulate touch, high pixel density and resizing.
-                    This command runs separately from hooks and continuous integration.
-                </p>
-                <p>
-                    For visual review (D-022), <code>pnpm test:visual</code> compares four
-                    reduced-motion Chromium views with platform references. Playwright writes
-                    failures to <code>test-results/</code>. Only the explicit
-                    <code>pnpm visual:update</code> command refreshes references.
-                </p>
-                <p>
-                    <code>pnpm measure</code> (D-023) starts a separate local production preview on
-                    a free port. Playwright samples three Chromium pages in sequence.
-                    <code>tools/measure.ts</code> observes animation callbacks during playback and
-                    after Pause. It prints load, heap and timing measurements to the terminal. The
-                    starter ships no measurement code to visitors.
-                </p>
-            </section>
-            <section class="prose" aria-labelledby="lighthouse">
-                <h2 id="lighthouse">Optional Lighthouse audit</h2>
-                <p>
-                    <code>pnpm lighthouse</code> builds the page and runs
-                    <code>tools/lighthouse.ts</code> (D-020). The tool serves
-                    <code>dist/</code> locally and runs three consecutive Chromium page loads. It
-                    prints a median for each score and metric, saves individual reports outside the
-                    site and closes the browser and preview. Use <code>--desktop</code> for a
-                    desktop run. The default is simulated mobile. This audit runs independently of
-                    the checks below.
-                </p>
-            </section>
-            <section class="diagram" aria-labelledby="delivery">
-                <h2 id="delivery">From edit to main</h2>
-                <p>What a change goes through before it is accepted.</p>
+            <section class="diagram" aria-labelledby="runtime">
+                <h2 id="runtime">Browser interactions</h2>
+                <p>The visible controls update the existing HTML locally.</p>
                 <script type="application/json">
                     {
                         "nodes": [
                             {
-                                "id": "dev",
-                                "label": "Developer or agent",
+                                "id": "reader",
+                                "label": "Reader",
                                 "column": 1,
                                 "row": 1,
                                 "kind": "actor",
-                                "detail": "Makes the change and records the decisions behind it."
+                                "detail": "Chooses a step, a harness or a theme."
                             },
                             {
-                                "id": "tree",
-                                "label": "Working tree",
+                                "id": "script",
+                                "label": "TypeScript controls",
                                 "column": 2,
                                 "row": 1,
-                                "kind": "store",
-                                "detail": "Your checkout: source, tests and docs."
+                                "kind": "code",
+                                "detail": "src/main.ts connects three independent enhancements."
                             },
                             {
-                                "id": "pre",
-                                "label": "pre-commit hooks",
+                                "id": "page",
+                                "label": "HTML and CSS",
                                 "column": 3,
                                 "row": 1,
-                                "kind": "gate",
-                                "detail": "File checks, then ESLint, HTML-validate, Stylelint, Prettier and type checks. Set up with prek install."
+                                "kind": "code",
+                                "detail": "The markup contains all prose. CSS animates only the active diagram edges and respects the system motion preference."
                             },
                             {
-                                "id": "repo",
-                                "label": "Local commit",
-                                "column": 4,
-                                "row": 1,
-                                "kind": "store",
-                                "detail": "A Conventional Commit with What, Why, How and Result."
-                            },
-                            {
-                                "id": "push",
-                                "label": "pre-push hooks",
-                                "column": 4,
-                                "row": 2,
-                                "kind": "gate",
-                                "detail": "Type checks, unit tests with the 80% coverage gate, the production build and Playwright."
-                            },
-                            {
-                                "id": "github",
-                                "label": "GitHub",
+                                "id": "storage",
+                                "label": "Local storage",
                                 "column": 3,
                                 "row": 2,
                                 "kind": "store",
-                                "detail": "The shared repository. Pushes to main and pull requests start CI."
-                            },
-                            {
-                                "id": "ci",
-                                "label": "CI hooks job",
-                                "column": 2,
-                                "row": 2,
-                                "kind": "gate",
-                                "detail": "Installs from the lock file, audits dependencies and runs both hook stages on ubuntu-26.04."
+                                "detail": "Stores only the selected theme when storage is available."
                             }
                         ],
-                        "groups": [
-                            {
-                                "label": "Making a commit",
-                                "nodes": ["tree", "pre", "repo"]
-                            }
-                        ],
+                        "groups": [],
                         "flows": [
                             {
                                 "id": "full",
                                 "label": "Full flow",
-                                "include": ["commit", "push", "ci"]
+                                "include": ["loop", "compare", "theme"]
                             },
                             {
-                                "id": "commit",
-                                "label": "Commit",
+                                "id": "loop",
+                                "label": "Advance the walkthrough",
                                 "steps": [
                                     {
-                                        "from": "dev",
-                                        "to": "tree",
-                                        "text": "Edits code, tests and docs together."
+                                        "from": "reader",
+                                        "to": "script",
+                                        "text": "Select a step by link or by the previous and next buttons."
                                     },
                                     {
-                                        "from": "tree",
-                                        "to": "pre",
-                                        "text": "git commit runs file checks, then ESLint, HTML-validate, Stylelint, Prettier and type checks."
-                                    },
-                                    {
-                                        "from": "pre",
-                                        "to": "repo",
-                                        "text": "Every check passed, so the commit is created."
+                                        "from": "script",
+                                        "to": "page",
+                                        "text": "Update the step hash, current element and live event text. CSS animates the signal for that step."
                                     }
                                 ]
                             },
                             {
-                                "id": "push",
-                                "label": "Push",
+                                "id": "compare",
+                                "label": "Compare two harnesses",
                                 "steps": [
                                     {
-                                        "from": "repo",
-                                        "to": "push",
-                                        "text": "git push runs: type checks, unit tests with the 80% coverage gate, the production build and Playwright."
+                                        "from": "reader",
+                                        "to": "script",
+                                        "text": "Choose a harness in either comparison column."
                                     },
                                     {
-                                        "from": "push",
-                                        "to": "github",
-                                        "text": "Every check passed, so the commits are sent."
+                                        "from": "script",
+                                        "to": "page",
+                                        "text": "Copy the three profile fields as text and update the link to the profile."
                                     }
                                 ]
                             },
                             {
-                                "id": "ci",
-                                "label": "CI",
+                                "id": "theme",
+                                "label": "Choose a theme",
                                 "steps": [
                                     {
-                                        "from": "github",
-                                        "to": "ci",
-                                        "text": "CI starts on pushes to main and on pull requests, and runs both hook stages again."
+                                        "from": "reader",
+                                        "to": "script",
+                                        "text": "Choose system, light or dark."
                                     },
                                     {
-                                        "from": "ci",
-                                        "to": "dev",
-                                        "text": "The result appears on the commit or pull request."
-                                    }
-                                ]
-                            },
-                            {
-                                "id": "fail",
-                                "label": "When a check fails",
-                                "steps": [
-                                    {
-                                        "from": "tree",
-                                        "to": "pre",
-                                        "text": "git commit starts the checks on the staged files."
+                                        "from": "script",
+                                        "to": "page",
+                                        "text": "Set the document theme."
                                     },
                                     {
-                                        "from": "pre",
-                                        "to": "tree",
-                                        "text": "A check failed or a fixer changed files. No commit is made: review, stage and try again.",
-                                        "blocked": true
-                                    },
-                                    {
-                                        "from": "repo",
-                                        "to": "push",
-                                        "text": "git push starts the slower checks."
-                                    },
-                                    {
-                                        "from": "push",
-                                        "to": "tree",
-                                        "text": "A check failed. Nothing is sent: fix the cause and commit again.",
-                                        "blocked": true
+                                        "from": "script",
+                                        "to": "storage",
+                                        "text": "Remember the preference when the browser permits storage."
                                     }
                                 ]
                             }
                         ]
                     }
                 </script>
+            </section>
+            <section class="prose">
+                <h2>Delivery</h2>
+                <p>
+                    Continuous integration installs from the frozen lockfile, audits dependencies,
+                    and runs both hook stages. Deploy only <code>dist/</code> to a static host.
+                    Trust boundaries and the external paper links are described in
+                    <a href="security.html">Security</a>.
+                </p>
             </section>
         </main>
     </body>

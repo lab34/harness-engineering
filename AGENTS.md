@@ -1,6 +1,6 @@
-# template-front Instructions
+# Harness Engineering Instructions
 
-This policy applies to this repository and to projects created from this template.
+This policy applies to this repository.
 Keep these instructions aligned with the README, hooks, build configuration and CI.
 
 ## Vocabulary
@@ -45,7 +45,7 @@ concrete idea tied to the task. Use preferences the user has already given.
 Pick an art direction that fits the audience and task. Use visual hierarchy to
 make the primary action clear. Consider design tokens (named colors, spacing and
 type sizes), fluid typography and microinteractions that confirm user actions.
-Choose a style for the project. The postcard is just an example.
+Choose a style for the project.
 
 You can use SVG, CSS, the Web Animations API, Canvas 2D, WebGL 2, WebGPU and
 full-screen canvas rendering whenever useful. Consider Web Workers, OffscreenCanvas
@@ -156,8 +156,8 @@ layout, painting and compositing. If a device struggles, try adaptive quality,
 such as reducing pixel density or particle count. Keep text and controls sharp.
 Avoid idle redraws. Check paused, off-screen and hidden scenes.
 
-Use `pnpm measure` for optional local diagnostics of the postcard. Confirm
-animation quality on target hardware. Headless measurements alone cannot prove
+Use the browser performance tools described in the README for walkthrough diagnostics.
+Confirm animation quality on target hardware. Headless measurements alone cannot prove
 smooth delivery to a display. Keep numeric budgets out of required checks
 unless the user requests enforcement.
 

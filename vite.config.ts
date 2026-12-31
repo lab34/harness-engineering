@@ -1,3 +1,5 @@
+import { resolve } from 'node:path';
+import { renderSite } from './tools/site-render.ts';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 
@@ -13,8 +15,42 @@ const policy = [
     "form-action 'none'",
 ].join('; ');
 
+function readSiteOrigin(value: string | undefined) {
+    if (!value) return undefined;
+    const url = new URL(value);
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+        throw new Error('SITE_ORIGIN must use HTTP or HTTPS');
+    }
+    if (url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
+        throw new Error('SITE_ORIGIN must contain only the site origin');
+    }
+    return url.origin;
+}
+
+const siteOrigin = readSiteOrigin(process.env['SITE_ORIGIN']);
+
 export default defineConfig({
+    build: {
+        rolldownOptions: {
+            input: ['index.html', 'fr/index.html', 'en/index.html'].map((file) =>
+                resolve(import.meta.dirname, file),
+            ),
+        },
+    },
     plugins: [
+        {
+            name: 'localized-guide',
+            transformIndexHtml: {
+                order: 'post',
+                handler(html, context) {
+                    return renderSite(
+                        html,
+                        context.path.startsWith('/en/') ? 'en' : 'fr',
+                        siteOrigin,
+                    );
+                },
+            },
+        },
         tailwindcss(),
         {
             name: 'production-csp',

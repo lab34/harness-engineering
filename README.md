@@ -1,9 +1,13 @@
-# template-front
+# Harness Engineering
 
-Start with HTML, CSS, Tailwind and strict TypeScript. Vite builds a static site
-with no framework runtime. Choose this template for direct control over markup,
-browser APIs and rendering. Consider components when multiple views share state
-and keeping their updates in sync becomes the harder problem.
+A bilingual guide for developers to the execution layer around coding models.
+It follows a simulated test fix through the agent loop, introduces the seven
+harness subsystems, and compares Claude Code, Codex, Gemini CLI, Mistral Vibe
+and OpenCode. It also covers the other six systems and Omnigent.
+
+Based on Paul Barbaste, Tristan Darrigol, Germain Vu and Tom Wiltberger,
+_Harness Engineering: Anatomy, Architecture, and Evolution of Coding Agents —
+A Source-Code Study of Eleven Systems_, [arXiv:2609.00006v1](https://arxiv.org/abs/2609.00006v1).
 
 See [AGENTS.md](AGENTS.md) for project policies and the [decision record](docs/decisions.md)
 for their rationale. Open [architecture](docs/architecture.html) and
@@ -32,22 +36,17 @@ and prek. On Linux it also selects Chromium, so skip the browser download.
 The shell uses its own pinned nixpkgs-unstable. Refresh it with
 `nix flake update nixpkgs`, re-enter the shell and commit the tested lock file.
 
-## Change the postcard
+## Edit the guide
 
-- [index.html](index.html) contains the whole page, including a default greeting
-  and the [SVG illustration](public/coast.svg). Both work without JavaScript.
-- [src/app.css](src/app.css) imports Tailwind and scans only the HTML entry and
-  `src/`. Add sources here when moving markup elsewhere.
-- [src/main.ts](src/main.ts) enables the name field, writes the greeting as text
-  and connects the optional motion control. Keep reusable logic in `src/lib/`.
-- [src/motion.ts](src/motion.ts) loads [src/water.ts](src/water.ts) on first
-  visibility. Only the reflections use a canvas. The renderer implements
-  `play`, `pause` and `destroy`. Replace the loader to try another renderer.
-  A manual choice overrides the system motion preference for this page.
-
-To start with a still page, remove the canvas, motion button and their wiring in
-`main.ts`. Remove the unused renderer, loop, styles and corresponding tests.
-The input and greeting work independently.
+- [site-content.ts](tools/site-content.ts) holds both translations and the source
+  references. Keep the five featured profiles in the same order in both languages.
+- [site-render.ts](tools/site-render.ts) renders the HTML and Scalable Vector
+  Graphics (SVG) diagram during the Vite build. The French entry is available at
+  both `/` and `/fr/`. The English entry is at `/en/`.
+- [app.css](src/app.css) defines the two palettes, layout and step animations.
+  [main.ts](src/main.ts) connects the step controls, comparison and theme selection.
+- The complete text, all step descriptions, the two default comparison profiles
+  and language navigation are available without JavaScript.
 
 ## Graphics
 
@@ -74,8 +73,8 @@ if the project needs one. No WebGL library ships with this example.
 
 ## Checks
 
-Browser tests start their own preview on port 4181. If another project uses it,
-set `PLAYWRIGHT_PORT` to an available port, for example `export PLAYWRIGHT_PORT=4281`.
+Browser tests start their own preview on port 4378. If another project uses it,
+set `PLAYWRIGHT_PORT` to an available port, for example `export PLAYWRIGHT_PORT=4388`.
 
 ```sh
 pnpm verify                         # non-writing checks, tests and build
@@ -88,7 +87,7 @@ prek run -a --hook-stage pre-push    # types, coverage, production build and Chr
 - ESLint uses strict type-aware rules. Functions have a cyclomatic limit of 10
   and a SonarJS cognitive limit of 15, including in tests and configuration.
   Warnings fail the check. Refactor violations.
-- HTML-validate checks `index.html`, including label and landmark rules. Integrity
+- HTML-validate checks the three HTML entries and the rendered production pages. Integrity
   attributes are required for external scripts and styles. Vite creates local asset
   names at build time. Stylelint checks `src/**/*.css`. Prettier sorts Tailwind classes.
 - TypeScript checks browser code separately from Node configuration and tests,
@@ -98,8 +97,7 @@ prek run -a --hook-stage pre-push    # types, coverage, production build and Chr
 - Vitest and fast-check exercise library behavior. V8 requires 80% each for
   statements, branches, functions and lines across `src/lib/**/*.ts`, including
   untested files. See `coverage/index.html`.
-- Playwright runs against the production build. It checks interaction, keyboard
-  controls, accessibility with axe, reduced motion and failure cases. Manual
+- Playwright runs against the production build. It checks step navigation, comparison, language, theme, reduced motion, accessibility with axe and the fallback without JavaScript. Manual
   review is still needed for visual quality and assistive technology.
 - CI installs from the frozen lock file, runs `pnpm audit` and both hook stages.
   Dependency resolution waits three days for new releases. No dependency build
@@ -112,13 +110,16 @@ at the site root. The build inserts a Content Security Policy in the HTML
 that permits local scripts, styles, fonts and images and blocks network API
 calls and inline code. Review [the policy](vite.config.ts) and
 [remaining access](docs/security.html#permissions) when adding features.
-The development server needs its own live update connection. No environment
-variables are required. Treat all `VITE_` values as public.
+The development server needs its own live update connection. No environment variables are required for local use. When deploying, set
+`SITE_ORIGIN` to the public origin, for example
+`SITE_ORIGIN=https://harness.example pnpm build`, to emit absolute canonical
+and language-alternate links. This value is public. Treat all `VITE_` values
+as public too.
 
 ### Rich rendering options
 
 Keep the core task usable while adding effects. This is **progressive enhancement**.
-For example, the postcard still shows a sunset when the renderer cannot load.
+The guide keeps the SVG diagram and full walkthrough text when the browser runs without JavaScript.
 Keep text and controls in HTML when a canvas fills the window.
 
 - The [Web Animations API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Animations_API)
@@ -140,8 +141,7 @@ before adding new sources, workers or compiled modules.
 
 ## Browser coverage
 
-The required Playwright suite runs in Chromium. It includes an axe accessibility
-scan of a narrow screen with a long greeting. Inspect keyboard navigation, focus,
+The required Playwright suite runs in Chromium. It includes axe accessibility scans of a narrow screen in both themes. Inspect keyboard navigation, focus,
 screen reader announcements and motion controls manually too.
 
 For broader local coverage, install the two additional Playwright browsers on a
@@ -155,7 +155,7 @@ pnpm test:engines
 This optional command builds the site and runs the browser tests plus
 [device scenarios](tests/devices/layout.spec.ts) in Chromium, Firefox and WebKit.
 It simulates touch and a 3× pixel density, changes orientation and checks that
-long text reflows from 2560 down to 320 CSS pixels without horizontal scrolling.
+the content reflows from 2560 down to 320 CSS pixels without horizontal scrolling.
 The narrow width models a 1280-pixel window at 400% zoom. Also try real browser
 zoom and a physical touch screen. Only Chromium uses
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
@@ -172,9 +172,9 @@ pnpm test:visual     # build and compare without changing baselines
 pnpm visual:update   # deliberately create or replace local platform baselines
 ```
 
-[The four views](tests/visual/postcard.spec.ts) cover phone, tablet, desktop
-and ultrawide layouts. Reduced motion keeps the reflections still. The tablet
-view includes a wrapped greeting and keyboard focus. Check live motion separately.
+[The four views](tests/visual/guide.spec.ts) cover phone, tablet, desktop
+and ultrawide layouts in the light theme. Check the dark theme and live motion
+separately.
 
 The included [references](tests/visual/reference/darwin) use Playwright Chromium
 on macOS (`darwin`). Keep the operating system, fonts and browser version consistent.
@@ -209,30 +209,14 @@ If profiling shows missed frames, try adaptive quality. For example, reduce
 reflection count or cap the canvas resolution on a dense screen. Keep controls
 legible, compare before and after, and check that motion still feels intentional.
 
-### Measure the postcard
+### Measure the walkthrough
 
-Run `pnpm measure` locally after [setup](#start). It builds the site, starts
-a preview on a free loopback port and opens three fresh pages in headless
-Chromium, one at a time. Each run samples three seconds of motion at 1440 × 900,
-then counts callbacks for one second after Pause. It prints results and applies
-no score threshold.
-
-- `scriptBytes` and `imageBytes` sum [encoded response bodies](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming/encodedBodySize)
-  by file extension through playback. Inline assets and headers are excluded.
-  Compression on the deployed host may differ.
-- `fcpMs` is First Contentful Paint in milliseconds, or `null` if unavailable.
-  `heapBytes` is a single sample of used JavaScript heap memory. Measure peak
-  process and graphics memory separately.
-- `intervals` counts gaps between distinct page animation callback timestamps.
-  `p50Ms` and `p95Ms` use the 50th and 95th percentiles. At least 95% of
-  intervals are at or below the latter value before rounding. Check `maxMs`
-  for a single long stall. Expect zero `pausedCallbacks` on this postcard.
-
-The tool observes page `requestAnimationFrame` callbacks. It cannot count frames
-shown by a physical display or track animation in a worker. Confirm pacing,
-memory and input latency in a real device trace. Adapt [the scenario](tools/measure.ts)
-when replacing the postcard or its controls. This optional diagnostic runs
-separately from hooks and continuous integration.
+Start with the built French or English page on the target desktop browser.
+Record the Performance panel while advancing through the steps and while the
+page is idle. Check input response, layout, and paint during the brief signal
+animation. Record the browser, viewport, and throttling settings so a later
+run uses the same conditions. The guide uses finite CSS animations and does
+not schedule an idle rendering loop.
 
 ## Web performance
 

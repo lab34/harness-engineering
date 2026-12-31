@@ -1,25 +1,20 @@
-import { greet } from './lib/greet';
-import { watchMotion } from './motion';
+import { mountComparison } from './comparison';
+import { mountLoop } from './walkthrough';
+import { mountTheme } from './theme';
 
-const field = document.querySelector('#name');
-const greeting = document.querySelector('[role="status"] h1');
-const controls = document.querySelector('#personalize');
+const walkthrough = document.querySelector<HTMLElement>('[data-loop]');
+if (walkthrough) mountLoop(walkthrough);
 
-if (field instanceof HTMLInputElement && greeting && controls instanceof HTMLElement) {
-    const update = () => {
-        greeting.textContent = greet(field.value);
-    };
-    field.addEventListener('input', update);
-    update();
-    // Reserve space before JavaScript loads so the centered postcard stays put.
-    controls.classList.remove('invisible');
+const theme = document.querySelector('#theme');
+if (theme instanceof HTMLSelectElement) mountTheme(theme);
+
+for (const column of document.querySelectorAll<HTMLElement>('[data-compare]')) {
+    mountComparison(column);
 }
 
-const canvas = document.querySelector('canvas');
-const toggle = document.querySelector('#motion');
-if (canvas && toggle instanceof HTMLButtonElement) {
-    watchMotion(canvas, toggle, async () => {
-        const { mount } = await import('./water');
-        return mount(canvas);
+const language = document.querySelector('[data-locale]');
+if (language instanceof HTMLAnchorElement) {
+    language.addEventListener('click', () => {
+        language.hash = location.hash;
     });
 }
