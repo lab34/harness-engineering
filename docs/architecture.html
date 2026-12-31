@@ -19,8 +19,8 @@
                 <h1>Architecture</h1>
                 <p>
                     The public guide is a static site in French and English. Its diagram simulates a
-                    coding task with predefined steps. The developer audience, desktop priority,
-                    walkthrough and featured profiles are recorded in
+                    coding task and three edge cases with predefined steps. The developer audience,
+                    desktop priority, walkthrough and featured profiles are recorded in
                     <a href="decisions.md">D-024 through D-026</a>.
                 </p>
             </div>
@@ -36,7 +36,7 @@
                                 "column": 1,
                                 "row": 1,
                                 "kind": "code",
-                                "detail": "tools/site-content.ts holds the two translations, the steps and the source references."
+                                "detail": "tools/site-content.ts and tools/scenario-content.ts hold translated copy, tagged steps and source references."
                             },
                             {
                                 "id": "vite",
@@ -177,12 +177,12 @@
                                     {
                                         "from": "reader",
                                         "to": "script",
-                                        "text": "Select a step by link or by the previous and next buttons."
+                                        "text": "Use the main walkthrough or expand a scenario. Select a step by link or by the previous and next buttons."
                                     },
                                     {
                                         "from": "script",
                                         "to": "page",
-                                        "text": "Update the step hash, current element and live event text. CSS animates the signal for that step."
+                                        "text": "Update the step fragment, current element and live event text. The shared diagram uses the step phase to animate the relevant signal."
                                     }
                                 ]
                             },

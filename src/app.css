@@ -343,44 +343,44 @@ h4 {
     fill: var(--signal);
 }
 
-[data-active='0'] [data-node='developer'] rect,
-[data-active='1'] [data-node='model'] rect,
-[data-active='2'] [data-node='repository'] rect,
-[data-active='3'] [data-node='model'] rect,
-[data-active='3'] [data-node='repository'] rect,
-[data-active='4'] [data-node='developer'] rect {
+[data-active='request'] [data-node='developer'] rect,
+[data-active='proposal'] [data-node='model'] rect,
+[data-active='execute'] [data-node='repository'] rect,
+[data-active='retry'] [data-node='model'] rect,
+[data-active='retry'] [data-node='repository'] rect,
+[data-active='finish'] [data-node='developer'] rect {
     fill: #365646;
     stroke: var(--signal);
 }
 
-[data-active='0'] [data-wire='request'],
-[data-active='4'] [data-wire='request'],
-[data-active='1'] [data-wire='model'],
-[data-active='3'] [data-wire='model'],
-[data-active='2'] [data-wire='repo'],
-[data-active='3'] [data-wire='repo'] {
+[data-active='request'] [data-wire='request'],
+[data-active='finish'] [data-wire='request'],
+[data-active='proposal'] [data-wire='model'],
+[data-active='retry'] [data-wire='model'],
+[data-active='execute'] [data-wire='repo'],
+[data-active='retry'] [data-wire='repo'] {
     stroke: var(--signal);
     stroke-dasharray: none;
 }
 
-[data-animate][data-active='0'] [data-signal='request'],
-[data-animate][data-active='1'] [data-signal='model'] {
+[data-animate][data-active='request'] [data-signal='request'],
+[data-animate][data-active='proposal'] [data-signal='model'] {
     animation: across 620ms ease-out;
 }
 
-[data-animate][data-active='2'] [data-signal='repo'] {
+[data-animate][data-active='execute'] [data-signal='repo'] {
     animation: down 620ms ease-out;
 }
 
-[data-animate][data-active='3'] [data-signal='repo'] {
+[data-animate][data-active='retry'] [data-signal='repo'] {
     animation: down 620ms ease-out reverse;
 }
 
-[data-animate][data-active='3'] [data-signal='model'] {
+[data-animate][data-active='retry'] [data-signal='model'] {
     animation: across 620ms 270ms ease-out;
 }
 
-[data-animate][data-active='4'] [data-signal='request'] {
+[data-animate][data-active='finish'] [data-signal='request'] {
     animation: across 620ms ease-out reverse;
 }
 
@@ -496,6 +496,105 @@ h4 {
 .step-controls .back[aria-disabled='true'] {
     color: var(--muted);
     cursor: default;
+}
+
+.scenario-list {
+    display: grid;
+    gap: 0.6rem;
+}
+
+.scenario {
+    border: 1px solid var(--rule);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    scroll-margin-top: 0.5rem;
+}
+
+.scenario summary {
+    display: grid;
+    min-height: 4rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.8rem 1rem;
+    border-radius: inherit;
+    cursor: pointer;
+    list-style: none;
+}
+
+.scenario summary::-webkit-details-marker {
+    display: none;
+}
+
+.scenario summary::after {
+    width: 0.53rem;
+    height: 0.53rem;
+    margin-right: 0.35rem;
+    border-right: 2px solid var(--accent);
+    border-bottom: 2px solid var(--accent);
+    content: '';
+    transform: rotate(45deg);
+}
+
+.scenario[open] summary::after {
+    transform: rotate(225deg);
+}
+
+.scenario summary:hover,
+.scenario[open] summary {
+    background: var(--accent-wash);
+}
+
+.scenario-question {
+    display: block;
+    margin-top: 0.2rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.scenario-body {
+    padding: clamp(0.7rem, 2vw, 1.15rem);
+}
+
+.scenario-source {
+    margin-block: 0.9rem 0.55rem;
+    color: var(--muted);
+    font-size: 0.88rem;
+}
+
+.scenario-evidence {
+    border-top: 1px solid var(--rule);
+    list-style: none;
+}
+
+.scenario-evidence li {
+    display: grid;
+    grid-template-columns: 0.48fr 2fr;
+    gap: 0.55rem 1rem;
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--rule);
+}
+
+.scenario-evidence h3 {
+    font-size: 1rem;
+    font-weight: 720;
+}
+
+.scenario-evidence dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+}
+
+.scenario-evidence dt {
+    color: var(--accent);
+    font-size: 0.81rem;
+    font-weight: 700;
+}
+
+.scenario-evidence dd {
+    color: var(--muted);
+    font-size: 0.91rem;
 }
 
 .anatomy-grid,
@@ -711,6 +810,8 @@ h4 {
 }
 
 @media (width <= 34rem) {
+    .scenario-evidence li,
+    .scenario-evidence dl,
     .anatomy-grid,
     .profile-grid,
     .other-grid,

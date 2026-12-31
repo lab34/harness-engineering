@@ -15,7 +15,7 @@ export function mountLoop(panel: HTMLElement) {
         const step = steps[index];
         if (!step) return;
         active = index;
-        panel.dataset['active'] = String(index);
+        panel.dataset['active'] = step.dataset['phase'] ?? 'request';
         output.textContent = step.dataset['eventText'] ?? '';
         previous.setAttribute('aria-disabled', String(index === 0));
         next.textContent =
@@ -45,7 +45,10 @@ export function mountLoop(panel: HTMLElement) {
 
     const readHash = () => {
         const index = stepFromHash(ids, location.hash);
-        if (index !== undefined) show(index);
+        if (index === undefined) return;
+        const scenario = panel.closest('details');
+        if (scenario) scenario.open = true;
+        show(index);
     };
     show(0);
     readHash();

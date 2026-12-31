@@ -1,3 +1,4 @@
+import { scenarioContent, type Phase, type ScenarioCopy, type Step } from './scenario-content.ts';
 import {
     authors,
     content,
@@ -12,7 +13,8 @@ import {
 type Copy = (typeof content)[Language];
 type System = (typeof systems)[number];
 
-const sectionIds = ['loop', 'anatomy', 'harnesses'];
+const sectionIds = ['loop', 'edge-cases', 'anatomy', 'harnesses'];
+const mainPhases: readonly Phase[] = ['request', 'proposal', 'execute', 'retry', 'finish'];
 
 function svg(t: Copy) {
     const [developer, harness, model, repository, runtime] = t.diagram;
@@ -50,6 +52,7 @@ function svg(t: Copy) {
 
 function header(t: Copy, language: Language) {
     const other = language === 'fr' ? 'en' : 'fr';
+    const labels = [t.nav[0], scenarioContent[language].nav, ...t.nav.slice(1)];
     return `<a class="skip" href="#content">${t.skip}</a>
         <header class="masthead">
             <div class="wrap head-inner">
@@ -57,7 +60,7 @@ function header(t: Copy, language: Language) {
                     <img src="/favicon.svg" width="31" height="31" alt="" />
                     <span>Harness Engineering</span>
                 </a>
-                <nav aria-label="Sections">${t.nav.map((label, index) => `<a href="#${sectionIds[index] ?? 'content'}">${label}</a>`).join('')}</nav>
+                <nav aria-label="Sections">${labels.map((label, index) => `<a href="#${sectionIds[index] ?? 'content'}">${label}</a>`).join('')}</nav>
                 <div class="preferences">
                     <a class="locale" data-locale href="/${other}/" hreflang="${other}" lang="${other}">${other === 'en' ? 'English' : 'Français'}</a>
                     <label class="theme" hidden>
@@ -83,31 +86,26 @@ function hero(t: Copy) {
     </section>`;
 }
 
-function loop(t: Copy) {
-    return `<section class="wrap section" id="loop" aria-labelledby="loop-title">
-        <div class="section-head">
-            <h2 id="loop-title">${t.loopTitle}</h2><p>${t.loopIntro}</p>
-        </div>
-        <div class="lab" data-loop data-active="0">
+function walkthrough(t: Copy, task: string, steps: readonly Step[], prefix = '') {
+    return `<div class="lab" data-loop data-active="${steps[0]?.[3] ?? 'request'}">
             <div class="visual-panel">
-                <div class="example"><span aria-hidden="true">›</span> ${t.example}</div>
+                <div class="example"><span aria-hidden="true">›</span> ${task}</div>
                 ${svg(t)}
-                <p class="log" role="status"><span class="log-dot" aria-hidden="true"></span><span data-event>${t.steps[0][2]}</span></p>
+                <p class="log" role="status"><span class="log-dot" aria-hidden="true"></span><span data-event>${steps[0]?.[2] ?? ''}</span></p>
             </div>
             <div class="step-panel">
                 <ol class="steps">
-                    ${t.steps
-                        .map(
-                            (
-                                [title, detail, event],
-                                index,
-                            ) => `<li id="step-${String(index + 1)}" data-step data-event-text="${event}">
-                        <a class="step-link" href="#step-${String(index + 1)}">
-                            <span class="step-number" aria-hidden="true">0${String(index + 1)}</span>
-                            <span><strong>${title}</strong><span class="step-detail">${detail}</span></span>
-                        </a>
-                    </li>`,
-                        )
+                    ${steps
+                        .map(([title, detail, event, phase], index) => {
+                            const number = String(index + 1);
+                            const id = prefix + 'step-' + number;
+                            return `<li id="${id}" data-step data-phase="${phase}" data-event-text="${event}">
+                            <a class="step-link" href="#${id}">
+                                <span class="step-number" aria-hidden="true">0${number}</span>
+                                <span><strong>${title}</strong><span class="step-detail">${detail}</span></span>
+                            </a>
+                        </li>`;
+                        })
                         .join('')}
                 </ol>
                 <div class="step-controls" hidden>
@@ -115,6 +113,54 @@ function loop(t: Copy) {
                     <button class="forward" type="button" data-next data-restart="${t.restart}" data-original="${t.next}">${t.next}</button>
                 </div>
             </div>
+        </div>`;
+}
+
+function loop(t: Copy) {
+    const steps = t.steps.map(([title, detail, event], index): Step => [
+        title,
+        detail,
+        event,
+        mainPhases[index] ?? 'request',
+    ]);
+    return `<section class="wrap section" id="loop" aria-labelledby="loop-title">
+        <div class="section-head">
+            <h2 id="loop-title">${t.loopTitle}</h2><p>${t.loopIntro}</p>
+        </div>
+        ${walkthrough(t, t.example, steps)}
+    </section>`;
+}
+
+function scenarios(t: Copy, language: Language) {
+    const copy: ScenarioCopy = scenarioContent[language];
+    return `<section class="wrap section" id="edge-cases" aria-labelledby="edge-cases-title">
+        <div class="section-head"><h2 id="edge-cases-title">${copy.title}</h2><p>${copy.intro}</p></div>
+        <div class="scenario-list">
+            ${Object.entries(copy.scenarios)
+                .map(
+                    ([
+                        id,
+                        scenario,
+                    ]) => `<details class="scenario" name="harness-scenarios" id="${id}">
+                <summary><span><strong>${scenario.title}</strong><span class="scenario-question">${scenario.question}</span></span></summary>
+                <div class="scenario-body">
+                    ${walkthrough(t, scenario.task, scenario.steps, id + '-')}
+                    <p class="scenario-source">${copy.evidence} <a class="reference" href="${paperPdf}#page=${String(scenario.page)}">${scenario.section}</a></p>
+                    <ul class="scenario-evidence">${scenario.examples
+                        .map(
+                            ({ harness, decision, experience }) => `<li>
+                        <h3>${harness}</h3>
+                        <dl>
+                            <div><dt>${copy.decision}</dt><dd>${decision}</dd></div>
+                            <div><dt>${copy.experience}</dt><dd>${experience}</dd></div>
+                        </dl>
+                    </li>`,
+                        )
+                        .join('')}</ul>
+                </div>
+            </details>`,
+                )
+                .join('')}
         </div>
     </section>`;
 }
@@ -206,7 +252,7 @@ export function renderSite(html: string, language: Language, origin: string | un
             '<main id="content"></main>',
             `${header(t, language)}
             <main id="content">
-                ${hero(t)}${loop(t)}${anatomy(t)}${harnesses(t, language)}${sources(t)}
+                ${hero(t)}${loop(t)}${scenarios(t, language)}${anatomy(t)}${harnesses(t, language)}${sources(t)}
             </main>
             <footer class="wrap site-footer"><p>${t.adaptation}</p><a href="#source">${t.quickSource}</a></footer>`,
         );

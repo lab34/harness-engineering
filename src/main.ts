@@ -2,8 +2,9 @@ import { mountComparison } from './comparison';
 import { mountLoop } from './walkthrough';
 import { mountTheme } from './theme';
 
-const walkthrough = document.querySelector<HTMLElement>('[data-loop]');
-if (walkthrough) mountLoop(walkthrough);
+for (const walkthrough of document.querySelectorAll<HTMLElement>('[data-loop]')) {
+    mountLoop(walkthrough);
+}
 
 const theme = document.querySelector('#theme');
 if (theme instanceof HTMLSelectElement) mountTheme(theme);

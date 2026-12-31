@@ -40,13 +40,16 @@ The shell uses its own pinned nixpkgs-unstable. Refresh it with
 
 - [site-content.ts](tools/site-content.ts) holds both translations and the source
   references. Keep the five featured profiles in the same order in both languages.
+- [scenario-content.ts](tools/scenario-content.ts) defines the three bilingual
+  edge cases, the step traces, and how the differences can show up in a developer’s workflow.
 - [site-render.ts](tools/site-render.ts) renders the HTML and Scalable Vector
   Graphics (SVG) diagram during the Vite build. The French entry is available at
   both `/` and `/fr/`. The English entry is at `/en/`.
 - [app.css](src/app.css) defines the two palettes, layout and step animations.
   [main.ts](src/main.ts) connects the step controls, comparison and theme selection.
 - The complete text, all step descriptions, the two default comparison profiles
-  and language navigation are available without JavaScript.
+  and language navigation are available without JavaScript. The edge cases use
+  native disclosure panels that can also be opened without JavaScript.
 
 ## Graphics
 

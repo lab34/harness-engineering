@@ -114,8 +114,8 @@ test.describe('without JavaScript', () => {
     }) => {
         await page.goto('/');
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Anatomie/);
-        await expect(page.locator('.step-detail')).toHaveCount(5);
-        await expect(page.locator('.step-detail').last()).toBeVisible();
+        await expect(page.locator('#loop .step-detail')).toHaveCount(5);
+        await expect(page.locator('#loop .step-detail').last()).toBeVisible();
         await expect(page.getByRole('button')).toHaveCount(0);
         await expect(page.getByRole('combobox')).toHaveCount(0);
         await page.getByRole('link', { name: 'English' }).click();

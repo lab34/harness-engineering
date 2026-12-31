@@ -27,9 +27,9 @@ test('moves the signal after an action and respects reduced motion', async ({ pa
     await page.goto('/en/');
     const next = page.getByRole('button', { name: 'Next step' });
     await next.click();
-    await expect(page.locator('[data-signal="model"]')).toHaveCSS('animation-name', 'across');
+    await expect(page.locator('#loop [data-signal="model"]')).toHaveCSS('animation-name', 'across');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await next.click();
-    await expect(page.locator('[data-signal="repo"]')).toHaveCSS('animation-name', 'none');
+    await expect(page.locator('#loop [data-signal="repo"]')).toHaveCSS('animation-name', 'none');
     await expect(page.getByRole('status')).toContainText('Action allowed');
 });
