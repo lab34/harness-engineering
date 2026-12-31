@@ -53,6 +53,12 @@ export const sessionContent = {
         evidenceTitle: 'Dans les versions étudiées',
         evidence: [
             [
+                'Codex',
+                'Pour déléguer une piste, Codex ouvre un fil de conversation distinct pour le sous-agent. Selon le mode choisi, celui-ci hérite de l’historique complet, des derniers tours, ou démarre avec un contexte neuf. Le choix règle les informations dont le sous-agent dispose au départ.',
+                42,
+                '§ 11.3',
+            ],
+            [
                 'Pi',
                 'Son arbre de session permet de changer de branche de conversation. Le retour dans l’arbre laisse les fichiers tels qu’ils sont sur disque.',
                 33,
@@ -123,6 +129,12 @@ export const sessionContent = {
         ],
         evidenceTitle: 'In the versions studied',
         evidence: [
+            [
+                'Codex',
+                'To delegate an approach, Codex opens a separate conversation thread for the subagent. Depending on the mode, it inherits the full history, the most recent turns, or starts with fresh context. This controls what information the subagent starts with.',
+                42,
+                '§ 11.3',
+            ],
             [
                 'Pi',
                 'Its session tree lets you switch conversation branches. Moving through the tree leaves the files on disk as they are.',

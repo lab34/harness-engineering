@@ -48,5 +48,12 @@ test.describe('without JavaScript', () => {
         await expect(tree.locator('pre:visible')).toHaveCount(3);
         await expect(tree.getByRole('button')).toHaveCount(0);
         await expect(tree.getByText('Isolate the experiments')).toBeVisible();
+        const codex = tree
+            .getByRole('listitem')
+            .filter({ hasText: /Codex opens a separate conversation thread/ });
+        await expect(codex.getByRole('link')).toHaveAttribute(
+            'href',
+            'https://arxiv.org/pdf/2609.00006v1#page=42',
+        );
     });
 });
