@@ -1,0 +1,3 @@
+# Wait three days before resolving new releases. Review any required install scripts.
+minimumReleaseAge: 4320
+allowBuilds: {}

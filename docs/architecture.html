@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Architecture – template-front</title>
+        <link rel="stylesheet" href="assets/docs.css" />
+        <script defer src="assets/diagram.js"></script>
+    </head>
+    <body>
+        <nav aria-label="Project records">
+            <a href="architecture.html" aria-current="page">Architecture</a
+            ><a href="security.html">Security</a><a href="decisions.md">Decisions</a
+            ><a href="../README.md">README</a>
+        </nav>
+        <main>
+            <div class="prose">
+                <h1>Architecture</h1>
+                <p>
+                    How this project is built and how data moves through it. A greeting and an
+                    optional animated illustration share the page. Select a flow to follow the input
+                    or the drawing process.
+                </p>
+                <p>
+                    Reasons for design choices belong in <a href="decisions.md">decisions.md</a>.
+                    Refer to them here by ID, for example D-001. Trust boundaries are in
+                    <a href="security.html">security.html</a>.
+                </p>
+            </div>
+            <section class="diagram" aria-labelledby="system">
+                <h2 id="system">System</h2>
+                <p>What runs, and what tests it.</p>
+                <script type="application/json">
+                    {
+                        "nodes": [
+                            {
+                                "id": "user",
+                                "label": "User",
+                                "column": 1,
+                                "row": 1,
+                                "kind": "actor",
+                                "detail": "Whoever opens the page."
+                            },
+                            {
+                                "id": "main",
+                                "label": "index.html",
+                                "column": 2,
+                                "row": 1,
+                                "kind": "code",
+                                "detail": "The HTML contains a complete postcard. src/main.ts enables the input and connects the motion controls."
+                            },
+                            {
+                                "id": "core",
+                                "label": "greet()",
+                                "column": 3,
+                                "row": 1,
+                                "kind": "code",
+                                "detail": "Plain TypeScript function: src/lib/greet.ts. It trims the name and falls back to \"world\"."
+                            },
+                            {
+                                "id": "out",
+                                "label": "Page",
+                                "column": 1,
+                                "row": 2,
+                                "kind": "code",
+                                "detail": "The live region announces the greeting. The illustration has a text alternative."
+                            },
+                            {
+                                "id": "dev",
+                                "label": "Developer",
+                                "column": 1,
+                                "row": 3,
+                                "kind": "actor",
+                                "detail": "Runs the checks locally. CI runs them too."
+                            },
+                            {
+                                "id": "test",
+                                "label": "Vitest + fast-check",
+                                "column": 3,
+                                "row": 3,
+                                "kind": "gate",
+                                "detail": "tests/unit/ covers the greeting and animation clock, including pauses and repeated starts."
+                            },
+                            {
+                                "id": "prove",
+                                "label": "Playwright",
+                                "column": 2,
+                                "row": 3,
+                                "kind": "gate",
+                                "detail": "tests/browser/ runs in Chromium, including an axe accessibility scan. The optional local suite adds Firefox, WebKit and tests/devices/."
+                            },
+                            {
+                                "id": "controller",
+                                "label": "Motion controls",
+                                "column": 2,
+                                "row": 2,
+                                "kind": "code",
+                                "detail": "src/motion.ts watches visibility, reduced motion and the play or pause button."
+                            },
+                            {
+                                "id": "water",
+                                "label": "Canvas 2D",
+                                "column": 3,
+                                "row": 2,
+                                "kind": "code",
+                                "detail": "src/water.ts draws reflections over public/coast.svg. src/lib/loop.ts tracks elapsed playback time."
+                            }
+                        ],
+                        "groups": [
+                            {
+                                "label": "Program",
+                                "nodes": ["main", "core"]
+                            }
+                        ],
+                        "flows": [
+                            {
+                                "id": "full",
+                                "label": "Full flow",
+                                "include": ["run", "draw", "test", "prove"]
+                            },
+                            {
+                                "id": "run",
+                                "label": "Use the page",
+                                "steps": [
+                                    {
+                                        "from": "user",
+                                        "to": "main",
+                                        "text": "The input event runs the listener in src/main.ts."
+                                    },
+                                    {
+                                        "from": "main",
+                                        "to": "core",
+                                        "text": "Read the field value and pass it to greet()."
+                                    },
+                                    {
+                                        "from": "core",
+                                        "to": "main",
+                                        "text": "Returns the greeting text."
+                                    },
+                                    {
+                                        "from": "main",
+                                        "to": "out",
+                                        "text": "Write the greeting with textContent so the browser treats input as text."
+                                    },
+                                    {
+                                        "from": "out",
+                                        "to": "user",
+                                        "text": "The greeting is visible."
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "draw",
+                                "label": "Animate the water",
+                                "steps": [
+                                    {
+                                        "from": "main",
+                                        "to": "controller",
+                                        "text": "Observe the canvas. Leave the SVG visible even if the renderer never starts."
+                                    },
+                                    {
+                                        "from": "controller",
+                                        "to": "water",
+                                        "text": "Load the renderer when visible. If Canvas 2D is unavailable, keep the static scene and hide the control."
+                                    },
+                                    {
+                                        "from": "water",
+                                        "to": "out",
+                                        "text": "Draw reflections in the lower part of the illustration. Scale the buffer when it resizes."
+                                    },
+                                    {
+                                        "from": "user",
+                                        "to": "controller",
+                                        "text": "Play or pause overrides the system motion preference for this page."
+                                    },
+                                    {
+                                        "from": "controller",
+                                        "to": "water",
+                                        "text": "Stop requesting frames while paused, off screen or in a hidden tab. Release observers and callbacks on teardown."
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "test",
+                                "label": "Run the tests",
+                                "steps": [
+                                    {
+                                        "from": "dev",
+                                        "to": "test",
+                                        "text": "pnpm test runs the unit tests."
+                                    },
+                                    {
+                                        "from": "test",
+                                        "to": "core",
+                                        "text": "Calls the function with fixed and generated values and checks each result."
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "prove",
+                                "label": "Test in a browser",
+                                "steps": [
+                                    {
+                                        "from": "dev",
+                                        "to": "prove",
+                                        "text": "pnpm test:browser serves the production build and opens it."
+                                    },
+                                    {
+                                        "from": "prove",
+                                        "to": "main",
+                                        "text": "Checks text handling, motion, keyboard controls and the still image when Canvas is unavailable. Runs axe on the narrow layout."
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                </script>
+            </section>
+            <section class="prose" aria-labelledby="review">
+                <h2 id="review">Local browser checks</h2>
+                <p>
+                    <code>pnpm test:engines</code> (D-021) builds the site, starts the same local
+                    preview as the required Chromium suite and adds Firefox and WebKit. All three
+                    engines exercise the page and simulate touch, high pixel density and resizing.
+                    This command runs separately from hooks and continuous integration.
+                </p>
+                <p>
+                    For visual review (D-022), <code>pnpm test:visual</code> compares four
+                    reduced-motion Chromium views with platform references. Playwright writes
+                    failures to <code>test-results/</code>. Only the explicit
+                    <code>pnpm visual:update</code> command refreshes references.
+                </p>
+                <p>
+                    <code>pnpm measure</code> (D-023) starts a separate local production preview on
+                    a free port. Playwright samples three Chromium pages in sequence.
+                    <code>tools/measure.ts</code> observes animation callbacks during playback and
+                    after Pause. It prints load, heap and timing measurements to the terminal. The
+                    starter ships no measurement code to visitors.
+                </p>
+            </section>
+            <section class="prose" aria-labelledby="lighthouse">
+                <h2 id="lighthouse">Optional Lighthouse audit</h2>
+                <p>
+                    <code>pnpm lighthouse</code> builds the page and runs
+                    <code>tools/lighthouse.ts</code> (D-020). The tool serves
+                    <code>dist/</code> locally and runs three consecutive Chromium page loads. It
+                    prints a median for each score and metric, saves individual reports outside the
+                    site and closes the browser and preview. Use <code>--desktop</code> for a
+                    desktop run. The default is simulated mobile. This audit runs independently of
+                    the checks below.
+                </p>
+            </section>
+            <section class="diagram" aria-labelledby="delivery">
+                <h2 id="delivery">From edit to main</h2>
+                <p>What a change goes through before it is accepted.</p>
+                <script type="application/json">
+                    {
+                        "nodes": [
+                            {
+                                "id": "dev",
+                                "label": "Developer or agent",
+                                "column": 1,
+                                "row": 1,
+                                "kind": "actor",
+                                "detail": "Makes the change and records the decisions behind it."
+                            },
+                            {
+                                "id": "tree",
+                                "label": "Working tree",
+                                "column": 2,
+                                "row": 1,
+                                "kind": "store",
+                                "detail": "Your checkout: source, tests and docs."
+                            },
+                            {
+                                "id": "pre",
+                                "label": "pre-commit hooks",
+                                "column": 3,
+                                "row": 1,
+                                "kind": "gate",
+                                "detail": "File checks, then ESLint, HTML-validate, Stylelint, Prettier and type checks. Set up with prek install."
+                            },
+                            {
+                                "id": "repo",
+                                "label": "Local commit",
+                                "column": 4,
+                                "row": 1,
+                                "kind": "store",
+                                "detail": "A Conventional Commit with What, Why, How and Result."
+                            },
+                            {
+                                "id": "push",
+                                "label": "pre-push hooks",
+                                "column": 4,
+                                "row": 2,
+                                "kind": "gate",
+                                "detail": "Type checks, unit tests with the 80% coverage gate, the production build and Playwright."
+                            },
+                            {
+                                "id": "github",
+                                "label": "GitHub",
+                                "column": 3,
+                                "row": 2,
+                                "kind": "store",
+                                "detail": "The shared repository. Pushes to main and pull requests start CI."
+                            },
+                            {
+                                "id": "ci",
+                                "label": "CI hooks job",
+                                "column": 2,
+                                "row": 2,
+                                "kind": "gate",
+                                "detail": "Installs from the lock file, audits dependencies and runs both hook stages on ubuntu-26.04."
+                            }
+                        ],
+                        "groups": [
+                            {
+                                "label": "Making a commit",
+                                "nodes": ["tree", "pre", "repo"]
+                            }
+                        ],
+                        "flows": [
+                            {
+                                "id": "full",
+                                "label": "Full flow",
+                                "include": ["commit", "push", "ci"]
+                            },
+                            {
+                                "id": "commit",
+                                "label": "Commit",
+                                "steps": [
+                                    {
+                                        "from": "dev",
+                                        "to": "tree",
+                                        "text": "Edits code, tests and docs together."
+                                    },
+                                    {
+                                        "from": "tree",
+                                        "to": "pre",
+                                        "text": "git commit runs file checks, then ESLint, HTML-validate, Stylelint, Prettier and type checks."
+                                    },
+                                    {
+                                        "from": "pre",
+                                        "to": "repo",
+                                        "text": "Every check passed, so the commit is created."
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "push",
+                                "label": "Push",
+                                "steps": [
+                                    {
+                                        "from": "repo",
+                                        "to": "push",
+                                        "text": "git push runs: type checks, unit tests with the 80% coverage gate, the production build and Playwright."
+                                    },
+                                    {
+                                        "from": "push",
+                                        "to": "github",
+                                        "text": "Every check passed, so the commits are sent."
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "ci",
+                                "label": "CI",
+                                "steps": [
+                                    {
+                                        "from": "github",
+                                        "to": "ci",
+                                        "text": "CI starts on pushes to main and on pull requests, and runs both hook stages again."
+                                    },
+                                    {
+                                        "from": "ci",
+                                        "to": "dev",
+                                        "text": "The result appears on the commit or pull request."
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "fail",
+                                "label": "When a check fails",
+                                "steps": [
+                                    {
+                                        "from": "tree",
+                                        "to": "pre",
+                                        "text": "git commit starts the checks on the staged files."
+                                    },
+                                    {
+                                        "from": "pre",
+                                        "to": "tree",
+                                        "text": "A check failed or a fixer changed files. No commit is made: review, stage and try again.",
+                                        "blocked": true
+                                    },
+                                    {
+                                        "from": "repo",
+                                        "to": "push",
+                                        "text": "git push starts the slower checks."
+                                    },
+                                    {
+                                        "from": "push",
+                                        "to": "tree",
+                                        "text": "A check failed. Nothing is sent: fix the cause and commit again.",
+                                        "blocked": true
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                </script>
+            </section>
+        </main>
+    </body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta
+            name="description"
+            content="A seaside greeting built with HTML, CSS and TypeScript."
+        />
+        <title>Postcard · template-front</title>
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="stylesheet" href="/src/app.css" />
+        <script type="module" src="/src/main.ts"></script>
+    </head>
+    <body>
+        <main
+            class="mx-auto flex min-h-dvh max-w-5xl flex-col justify-center gap-6 px-6 py-10 sm:px-12"
+        >
+            <header class="flex min-h-11 items-center justify-between gap-3">
+                <div class="flex items-center gap-3 text-lg font-semibold tracking-tight">
+                    <svg aria-hidden="true" width="36" height="32" viewBox="0 0 36 32">
+                        <circle cx="18" cy="12" r="10" fill="#ec582d" />
+                        <path
+                            d="M1 17H35M5 23H31M11 29H25"
+                            stroke="currentColor"
+                            stroke-width="3"
+                        />
+                    </svg>
+                    template-front
+                </div>
+                <button
+                    type="button"
+                    id="motion"
+                    class="rounded-full border px-4 py-2 text-sm font-medium hover:bg-sky-100"
+                    hidden
+                >
+                    Pause
+                </button>
+            </header>
+            <div class="relative">
+                <img
+                    src="/coast.svg"
+                    alt="The sun sets over a sailboat and a pine-covered coast."
+                    width="1000"
+                    height="450"
+                    class="w-full"
+                />
+                <canvas
+                    aria-hidden="true"
+                    class="absolute inset-x-0 bottom-0 h-2/5 w-full"
+                ></canvas>
+            </div>
+            <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+                <div role="status" class="min-w-0">
+                    <h1
+                        class="font-serif text-5xl leading-tight tracking-tight wrap-anywhere sm:text-7xl"
+                    >
+                        Hello, world!
+                    </h1>
+                </div>
+                <div id="personalize" class="invisible w-full shrink-0 sm:w-56">
+                    <label class="text-sm font-medium" for="name">Your name</label>
+                    <input
+                        type="text"
+                        name="name"
+                        id="name"
+                        class="mt-1 w-full border-b py-2 text-lg placeholder:text-slate-600"
+                        autocomplete="given-name"
+                        placeholder="Type a name"
+                    />
+                </div>
+            </div>
+        </main>
+    </body>
+</html>
