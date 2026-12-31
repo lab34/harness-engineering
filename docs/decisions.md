@@ -29,6 +29,14 @@ says when to add a row and when to ask the user first.
 These first rows come from the template. They apply to projects created from it until
 the user changes them. D-012 through D-014 were inherited in error and are retired.
 
+## Harness Engineering site
+
+| ID    | Date       | What                                                                                                                               | Why                                                                                                          | Confidence |
+| ----- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------- |
+| D-024 | 2026-12-31 | Write for developers and design for desktop first. Keep the site usable on mobile as a secondary layout.                           | The intended readers are developers, and the primary reading experience is on a computer.                    | `high`     |
+| D-025 | 2026-12-31 | Include an animated walkthrough that combines visual explanations with text.                                                       | Explain how a harness works clearly and give the site a different reading experience from the paper.         | `high`     |
+| D-026 | 2026-12-31 | Give Claude Code, Codex, Gemini CLI, Mistral Vibe and OpenCode full profiles and comparison priority. Cover the rest more briefly. | These are the agents most discussed in the user's circle and the ones the user wants to compare in practice. | `high`     |
+
 ## Columns
 
 - **ID**: `D-001`, `D-002` and so on. Never reuse one; other documents refer to it.
