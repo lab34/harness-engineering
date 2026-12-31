@@ -42,6 +42,8 @@ The shell uses its own pinned nixpkgs-unstable. Refresh it with
   references. Keep the five featured profiles in the same order in both languages.
 - [scenario-content.ts](tools/scenario-content.ts) defines the three bilingual
   edge cases, the step traces, and how the differences can show up in a developer’s workflow.
+- [session-content.ts](tools/session-content.ts) defines the bilingual branching example
+  with independently simulated conversation and file state.
 - [site-render.ts](tools/site-render.ts) renders the HTML and Scalable Vector
   Graphics (SVG) diagram during the Vite build. The French entry is available at
   both `/` and `/fr/`. The English entry is at `/en/`.

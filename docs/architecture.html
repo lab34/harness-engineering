@@ -19,8 +19,8 @@
                 <h1>Architecture</h1>
                 <p>
                     The public guide is a static site in French and English. Its diagram simulates a
-                    coding task and three edge cases with predefined steps. The developer audience,
-                    desktop priority, walkthrough and featured profiles are recorded in
+                    coding task, three edge cases and an interactive session tree. The developer
+                    audience, desktop priority, walkthrough and featured profiles are recorded in
                     <a href="decisions.md">D-024 through D-026</a>.
                 </p>
             </div>
@@ -36,7 +36,7 @@
                                 "column": 1,
                                 "row": 1,
                                 "kind": "code",
-                                "detail": "tools/site-content.ts and tools/scenario-content.ts hold translated copy, tagged steps and source references."
+                                "detail": "Build-time content modules hold translations, tagged steps, the session tree and source references."
                             },
                             {
                                 "id": "vite",
@@ -136,7 +136,7 @@
                                 "column": 1,
                                 "row": 1,
                                 "kind": "actor",
-                                "detail": "Chooses a step, a harness or a theme."
+                                "detail": "Chooses a step, conversation branch, harness or theme."
                             },
                             {
                                 "id": "script",
@@ -168,7 +168,7 @@
                             {
                                 "id": "full",
                                 "label": "Full flow",
-                                "include": ["loop", "compare", "theme"]
+                                "include": ["loop", "branch", "compare", "theme"]
                             },
                             {
                                 "id": "loop",
@@ -183,6 +183,22 @@
                                         "from": "script",
                                         "to": "page",
                                         "text": "Update the step fragment, current element and live event text. The shared diagram uses the step phase to animate the relevant signal."
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "branch",
+                                "label": "Explore two fixes",
+                                "steps": [
+                                    {
+                                        "from": "reader",
+                                        "to": "script",
+                                        "text": "Choose a conversation branch, apply a simulated fix or restore the original example file."
+                                    },
+                                    {
+                                        "from": "script",
+                                        "to": "page",
+                                        "text": "Update the highlighted branch and the displayed file independently. The link encodes the branch only."
                                     }
                                 ]
                             },

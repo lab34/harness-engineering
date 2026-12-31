@@ -18,9 +18,9 @@ test.describe('touch layout', () => {
     test('keeps the active step usable across a rotation', async ({ page }) => {
         await page.goto('/fr/');
         await page.getByRole('button', { name: 'Étape suivante' }).tap();
-        await expect(page.getByRole('status')).toContainText('Action proposée');
+        await expect(page.locator('#loop').getByRole('status')).toContainText('Action proposée');
         await page.setViewportSize({ width: 844, height: 390 });
         await page.getByRole('button', { name: 'Étape suivante' }).tap();
-        await expect(page.getByRole('status')).toContainText('Action autorisée');
+        await expect(page.locator('#loop').getByRole('status')).toContainText('Action autorisée');
     });
 });

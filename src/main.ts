@@ -1,10 +1,14 @@
 import { mountComparison } from './comparison';
+import { mountSession } from './session-tree';
 import { mountLoop } from './walkthrough';
 import { mountTheme } from './theme';
 
 for (const walkthrough of document.querySelectorAll<HTMLElement>('[data-loop]')) {
     mountLoop(walkthrough);
 }
+
+const session = document.querySelector<HTMLElement>('[data-session]');
+if (session) mountSession(session);
 
 const theme = document.querySelector('#theme');
 if (theme instanceof HTMLSelectElement) mountTheme(theme);

@@ -1,3 +1,5 @@
+import { sessionContent } from './session-content.ts';
+import { renderSession } from './session-render.ts';
 import { scenarioContent, type Phase, type ScenarioCopy, type Step } from './scenario-content.ts';
 import {
     authors,
@@ -13,7 +15,7 @@ import {
 type Copy = (typeof content)[Language];
 type System = (typeof systems)[number];
 
-const sectionIds = ['loop', 'edge-cases', 'anatomy', 'harnesses'];
+const sectionIds = ['loop', 'edge-cases', 'session-tree', 'anatomy', 'harnesses'];
 const mainPhases: readonly Phase[] = ['request', 'proposal', 'execute', 'retry', 'finish'];
 
 function svg(t: Copy) {
@@ -52,7 +54,12 @@ function svg(t: Copy) {
 
 function header(t: Copy, language: Language, base: string) {
     const other = language === 'fr' ? 'en' : 'fr';
-    const labels = [t.nav[0], scenarioContent[language].nav, ...t.nav.slice(1)];
+    const labels = [
+        t.nav[0],
+        scenarioContent[language].nav,
+        sessionContent[language].nav,
+        ...t.nav.slice(1),
+    ];
     return `<a class="skip" href="#content">${t.skip}</a>
         <header class="masthead">
             <div class="wrap head-inner">
@@ -256,7 +263,7 @@ export function renderSite(
             '<main id="content"></main>',
             `${header(t, language, base)}
             <main id="content">
-                ${hero(t)}${loop(t)}${scenarios(t, language)}${anatomy(t)}${harnesses(t, language)}${sources(t)}
+                ${hero(t)}${loop(t)}${scenarios(t, language)}${renderSession(language)}${anatomy(t)}${harnesses(t, language)}${sources(t)}
             </main>
             <footer class="wrap site-footer"><p>${t.adaptation}</p><a href="#source">${t.quickSource}</a></footer>`,
         );

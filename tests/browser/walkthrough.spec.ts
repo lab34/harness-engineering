@@ -11,14 +11,14 @@ test('walks through the simulation with keyboard controls and restores linked st
         'step',
     );
     await next.press('Enter');
-    await expect(page.getByRole('status')).toContainText('Action allowed');
+    await expect(page.locator('#loop').getByRole('status')).toContainText('Action allowed');
     await expect(page).toHaveURL(/#step-3$/);
     await previous.press('Space');
-    await expect(page.getByRole('status')).toContainText('Action proposed');
+    await expect(page.locator('#loop').getByRole('status')).toContainText('Action proposed');
     await page.getByRole('link', { name: /Verify and finish/ }).click();
-    await expect(page.getByRole('status')).toContainText('Test passed');
+    await expect(page.locator('#loop').getByRole('status')).toContainText('Test passed');
     await page.getByRole('button', { name: 'Restart' }).press('Enter');
-    await expect(page.getByRole('status')).toContainText('Context prepared');
+    await expect(page.locator('#loop').getByRole('status')).toContainText('Context prepared');
     await expect(previous).toHaveAttribute('aria-disabled', 'true');
 });
 
@@ -31,5 +31,5 @@ test('moves the signal after an action and respects reduced motion', async ({ pa
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await next.click();
     await expect(page.locator('#loop [data-signal="repo"]')).toHaveCSS('animation-name', 'none');
-    await expect(page.getByRole('status')).toContainText('Action allowed');
+    await expect(page.locator('#loop').getByRole('status')).toContainText('Action allowed');
 });
